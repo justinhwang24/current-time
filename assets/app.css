@@ -64,8 +64,23 @@ main {
   background: none;
   color: inherit;
   font: inherit;
-  text-decoration: underline;
   cursor: pointer;
 }
-.links [aria-current="true"] { text-decoration: none; cursor: default; }
+.links a, .links button > span { text-decoration: underline; }
+.links [aria-current="true"] { cursor: default; }
+.links [aria-current="true"] > span { text-decoration: none; }
 body[data-mode="display"] .links { display: none; }
+
+/* Key hints: a quiet superscript beside each label */
+kbd {
+  margin-left: 6px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font: 600 .6em/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  opacity: .35;
+  vertical-align: .25em;
+  text-decoration: none;
+  display: inline-block;
+}
+.links button:hover kbd { opacity: .7; }

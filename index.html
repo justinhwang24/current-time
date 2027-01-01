@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Current Time</title>
-<link rel="stylesheet" href="assets/app.css?v=3">
+<link rel="stylesheet" href="assets/app.css?v=4">
 </head>
 <body>
 <nav class="links top">
-  <button class="tab" data-view="time">Time</button>
-  <button class="tab" data-view="date">Date</button>
-  <button class="tab" data-view="year">Year</button>
+  <button class="tab" data-view="time"><span>Time</span><kbd>T</kbd></button>
+  <button class="tab" data-view="date"><span>Date</span><kbd>D</kbd></button>
+  <button class="tab" data-view="year"><span>Year</span><kbd>Y</kbd></button>
 </nav>
 <main>
   <div class="value" id="time"><span id="clock"></span><span id="ampm"></span></div>
@@ -24,10 +24,10 @@
   </div>
 </main>
 <footer class="links bottom">
-  <button id="weekday">Hide weekday</button>
-  <button id="display">Display mode</button>
+  <button id="weekday"><span>Hide weekday</span><kbd>W</kbd></button>
+  <button id="display"><span>Display mode</span><kbd>M</kbd></button>
   <a href="https://github.com/justinhwang24/current-time">Source</a>
 </footer>
-<script src="assets/app.js?v=3"></script>
+<script src="assets/app.js?v=4"></script>
 </body>
 </html>

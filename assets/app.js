@@ -2,8 +2,8 @@ const $ = s => document.querySelector(s);
 
 /* ---------- view (time | date | year) and mode (display | normal), plus whether the date shows its weekday ---------- */
 
-// Remembered across refreshes of this tab; a new tab starts on time in display mode.
-const state = { view: 'time', mode: 'display', weekday: true, ...JSON.parse(sessionStorage.getItem('state')) };
+// Remembered across refreshes of this tab; a new tab starts on time in normal mode.
+const state = { view: 'time', mode: 'normal', weekday: true, ...JSON.parse(sessionStorage.getItem('state')) };
 
 function set(change) {
   Object.assign(state, change);
@@ -14,7 +14,7 @@ function set(change) {
   document.querySelectorAll('.value').forEach(v => { v.hidden = v.id !== state.view; });
   $('#date .reel').hidden = !state.weekday;
   $('#weekday').hidden = state.view !== 'date';
-  $('#weekday').textContent = state.weekday ? 'Hide weekday' : 'Show weekday';
+  $('#weekday span').textContent = state.weekday ? 'Hide weekday' : 'Show weekday';
   document.querySelectorAll('.tab').forEach(b =>
     b.setAttribute('aria-current', b.dataset.view === state.view));
 }
@@ -26,8 +26,16 @@ document.querySelectorAll('.tab').forEach(b =>
 $('#weekday').addEventListener('click', () => set({ weekday: !state.weekday }));
 $('#display').addEventListener('click', () => set({ mode: 'display' }));
 document.querySelectorAll('.value').forEach(v => v.addEventListener('click', toggleMode));
+const KEYS = {
+  t: () => set({ view: 'time' }),
+  d: () => set({ view: 'date' }),
+  y: () => set({ view: 'year' }),
+  w: () => state.view === 'date' && set({ weekday: !state.weekday }),
+  m: toggleMode,
+};
 addEventListener('keydown', e => {
-  if (e.key.toLowerCase() === 'm' && !e.metaKey && !e.ctrlKey && !e.altKey) toggleMode();
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  KEYS[e.key.toLowerCase()]?.();
 });
 
 /* ---------- time: plain text, no animation ---------- */
