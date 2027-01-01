@@ -3,104 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Current Year</title>
-<style>
-  html, body { height: 100%; margin: 0; background: #fff; color: #000; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 700; display: flex; flex-direction: column; }
-  main { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
-  .chrome { display: none; }
-  body.normal nav.chrome { display: flex; }
-  body.normal .foot.chrome { display: flex; }
-  body.display .chrome { display: none !important; }
-  nav { gap: 28px; justify-content: center; padding: 20px 16px 0; font-size: 20px; flex-wrap: wrap; }
-  nav a, .foot a { color: #000; }
-  nav a.here { text-decoration: none; cursor: default; }
-  .foot { gap: 20px; justify-content: center; padding: 0 16px 20px; font-size: 15px; flex-wrap: wrap; }
-
-  #year { font-weight: 900; display: flex; font-size: 22vw; line-height: 1; height: 1em; overflow: hidden; transform: translate(-.009em, -.023em); }
-  .digit { width: .68em; height: 1em; overflow: hidden; text-align: center; }
-  .strip { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
-  .strip div { height: 1em; }
-</style>
+<title>Current Time</title>
+<link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <nav class="chrome">
-  <a class="here" href="./">Year</a>
-  <a data-page href="time.html">Time</a>
+  <a class="here" href="./">Time</a>
+  <a data-page href="year/">Year</a>
 </nav>
-<main><div id="year"></div></main>
+<main><div id="t"><span id="hms"></span><span id="ap"></span></div></main>
 <div class="chrome foot">
   <a data-display href="./">Display mode</a>
   <a href="https://github.com/justinhwang24/current-time">Source</a>
 </div>
-<script>
-/* mode: display (default, fullscreen, no links) or normal (?mode=normal, big value + links) */
-function applyMode(m) {
-  document.body.className = m;
-  const u = new URL(location.href);
-  m === 'normal' ? u.searchParams.set('mode', 'normal') : u.searchParams.delete('mode');
-  history.replaceState(null, '', u);
-  document.querySelectorAll('a[data-page]').forEach(a => {
-    a.href = a.getAttribute('href').split('?')[0] + (m === 'normal' ? '?mode=normal' : '');
-  });
-}
-const mode = () => document.body.className;
-applyMode(new URLSearchParams(location.search).get('mode') === 'normal' ? 'normal' : 'display');
-const toggle = () => applyMode(mode() === 'normal' ? 'display' : 'normal');
-addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') toggle(); });
-document.addEventListener('dblclick', e => { if (!e.target.closest('a')) toggle(); });
-document.querySelector('a[data-display]').addEventListener('click', e => { e.preventDefault(); applyMode('display'); });
-
-/* ---- odometer year ---- */
-const root = document.getElementById('year');
-let digits = [];
-
-function build(str) {
-  root.innerHTML = '';
-  digits = [...str].map(ch => {
-    const d = document.createElement('div'); d.className = 'digit';
-    const s = document.createElement('div'); s.className = 'strip';
-    s.innerHTML = [0,1,2,3,4,5,6,7,8,9,0].map(n => `<div>${n}</div>`).join('');
-    d.appendChild(s); root.appendChild(d);
-    const o = { strip: s, pos: +ch };
-    s.style.transition = 'none';
-    s.style.transform = `translateY(${-o.pos}em)`;
-    return o;
-  });
-}
-
-function show(str) {
-  if (digits.length !== str.length) return build(str);
-  [...str].forEach((ch, i) => {
-    const o = digits[i], n = +ch;
-    if (o.pos === n) return;
-    const s = o.strip;
-    const target = n === 0 ? 10 : n;   // 9 -> 0 rolls forward using the extra 0
-    s.style.transition = '';
-    s.style.transform = `translateY(${-target}em)`;
-    o.pos = n;
-    if (target === 10) {
-      s.addEventListener('transitionend', function f() {
-        s.removeEventListener('transitionend', f);
-        if (o.pos !== 0) return;
-        s.style.transition = 'none';
-        s.style.transform = 'translateY(0em)';
-      });
-    }
-  });
-}
-
-let current = '';
-function tick() {
-  const y = String(new Date().getFullYear());
-  if (y === current) return;
-  const first = current === '';
-  current = y;
-  first ? build(y) : show(y);
-}
-tick();
-setInterval(tick, 100);
-document.addEventListener('visibilitychange', tick);
-</script>
+<script src="assets/mode.js"></script>
+<script src="assets/clock.js"></script>
 </body>
 </html>
