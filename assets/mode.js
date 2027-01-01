@@ -14,3 +14,8 @@ applyMode(new URLSearchParams(location.search).get('mode') === 'normal' ? 'norma
 addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') toggle(); });
 document.addEventListener('dblclick', e => { if (!e.target.closest('a')) toggle(); });
 document.querySelector('a[data-display]').addEventListener('click', e => { e.preventDefault(); applyMode('display'); });
+
+/* fullscreen with no browser bars (45px allows for a notch): center exactly, no lift */
+const checkFull = () => document.documentElement.classList.toggle('full', innerHeight >= screen.height - 45);
+checkFull();
+addEventListener('resize', checkFull);
