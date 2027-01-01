@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Current Time</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #fff; color: #000; }
+  body { display: flex; align-items: center; justify-content: center;
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 700; }
+  #t { font-size: 14vw; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #ap { font-size: .4em; margin-left: .08em; }
+</style>
+</head>
+<body>
+<div id="t"><span id="hms"></span><span id="ap"></span></div>
+<script>
+const hms = document.getElementById('hms'), ap = document.getElementById('ap');
+function tick() {
+  const d = new Date(), h = d.getHours();
+  const p = n => String(n).padStart(2, '0');
+  const s = (h % 12 || 12) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  if (hms.textContent !== s) hms.textContent = s;
+  const a = h < 12 ? 'am' : 'pm';
+  if (ap.textContent !== a) ap.textContent = a;
+}
+tick();
+setInterval(tick, 100);
+document.addEventListener('visibilitychange', tick);
+</script>
+</body>
+</html>
