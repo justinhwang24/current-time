@@ -10,7 +10,7 @@
          font-family: "Times New Roman", Times, serif; font-weight: 700; }
   #year { display: flex; font-size: 26vw; line-height: 1; height: 1em; overflow: hidden; }
   .digit { width: .5em; height: 1em; overflow: hidden; text-align: center; }
-  .strip { transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
+  .strip { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
   .strip div { height: 1em; }
 </style>
 </head>
@@ -65,7 +65,7 @@ function tick() {
   first ? build(y) : show(y);
 }
 tick();
-setInterval(tick, 250);
+setInterval(tick, 100);
 document.addEventListener('visibilitychange', tick);
 </script>
 </body>
