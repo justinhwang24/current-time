@@ -6,19 +6,64 @@
 <title>Current Year</title>
 <style>
   html, body { height: 100%; margin: 0; background: #fff; color: #000; }
-  body { display: flex; align-items: center; justify-content: center;
-         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 700; }
-  #year { transform: translate(-.017em, -.023em); display: flex; font-size: 22vw; line-height: 1; height: 1em; overflow: hidden; }
-  .digit { width: .62em; height: 1em; overflow: hidden; text-align: center; }
+  body { font-family: "Arial Rounded MT Bold", "Arial Rounded MT", ui-rounded, "Nunito", system-ui, sans-serif; font-weight: normal; }
+  #year { display: flex; line-height: 1; height: 1em; overflow: hidden; transform: translate(-.027em, -.146em); }
+  .digit { width: .56em; height: 1em; overflow: hidden; text-align: center; }
   .strip { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
   .strip div { height: 1em; }
+  .chrome { display: none; }
+
+  /* display mode: just the year, fullscreen */
+  body.display { display: flex; align-items: center; justify-content: center; }
+  body.display #year { font-size: 22vw; }
+
+  /* normal mode: a card with links */
+  body.normal { display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+  body.normal .card { border: 2px solid #000; border-radius: 24px; padding: 32px 40px 24px; text-align: center; max-width: 100%; box-sizing: border-box; }
+  body.normal #year { font-size: min(22vw, 140px); justify-content: center; margin: 16px auto 24px; }
+  body.normal .chrome { display: block; }
+  body.normal nav.chrome, body.normal .foot.chrome { display: flex; }
+  .label { font-size: 18px; letter-spacing: .08em; text-transform: uppercase; }
+  nav { display: flex; gap: 20px; justify-content: center; font-size: 18px; flex-wrap: wrap; }
+  nav a, .foot a { color: #000; }
+  nav a.here { text-decoration: none; cursor: default; }
+  .foot { margin-top: 18px; font-size: 14px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
 </style>
 </head>
 <body>
-<div id="year"></div>
+<div class="card">
+  <div class="chrome label">Current Year</div>
+  <div id="year"></div>
+  <nav class="chrome">
+    <a class="here" href="./">Year</a>
+    <a data-page href="time.html">Time</a>
+  </nav>
+  <div class="chrome foot">
+    <a data-display href="./">Display mode</a>
+    <a href="https://github.com/justinhwang24/current-year">Source</a>
+  </div>
+</div>
 <script>
+/* ---- mode: display (default, fullscreen) or normal (?mode=normal, card with links) ---- */
+function applyMode(m) {
+  document.body.className = m;
+  const u = new URL(location.href);
+  m === 'normal' ? u.searchParams.set('mode', 'normal') : u.searchParams.delete('mode');
+  history.replaceState(null, '', u);
+  document.querySelectorAll('a[data-page]').forEach(a => {
+    a.href = a.getAttribute('href').split('?')[0] + (m === 'normal' ? '?mode=normal' : '');
+  });
+}
+const mode = () => document.body.className;
+applyMode(new URLSearchParams(location.search).get('mode') === 'normal' ? 'normal' : 'display');
+const toggle = () => applyMode(mode() === 'normal' ? 'display' : 'normal');
+addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') toggle(); });
+document.addEventListener('dblclick', e => { if (!e.target.closest('a')) toggle(); });
+document.querySelector('a[data-display]').addEventListener('click', e => { e.preventDefault(); applyMode('display'); });
+
+/* ---- odometer year ---- */
 const root = document.getElementById('year');
-let digits = [];   // {strip, pos}
+let digits = [];
 
 function build(str) {
   root.innerHTML = '';
@@ -40,8 +85,7 @@ function show(str) {
     const o = digits[i], n = +ch;
     if (o.pos === n) return;
     const s = o.strip;
-    // always roll forward like an odometer (9 -> 0 uses the extra 0 at the end)
-    const target = n === 0 ? 10 : n;
+    const target = n === 0 ? 10 : n;   // 9 -> 0 rolls forward using the extra 0
     s.style.transition = '';
     s.style.transform = `translateY(${-target}em)`;
     o.pos = n;
