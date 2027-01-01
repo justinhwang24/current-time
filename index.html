@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Current Time</title>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
-<nav class="chrome">
-  <a class="here" href="./">Time</a>
-  <a data-page href="year/">Year</a>
+<nav class="links top">
+  <button class="tab" data-view="time">Time</button>
+  <button class="tab" data-view="year">Year</button>
 </nav>
-<main><div id="t"><span id="hms"></span><span id="ap"></span></div></main>
-<div class="chrome foot">
-  <a data-display href="./">Display mode</a>
+<main>
+  <div class="value" id="time"><span id="clock"></span><span id="ampm"></span></div>
+  <div class="value" id="year"></div>
+</main>
+<footer class="links bottom">
+  <button id="display">Display mode</button>
   <a href="https://github.com/justinhwang24/current-time">Source</a>
-</div>
-<script src="assets/mode.js"></script>
-<script src="assets/clock.js"></script>
+</footer>
+<script src="assets/app.js"></script>
 </body>
 </html>

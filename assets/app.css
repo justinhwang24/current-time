@@ -1,0 +1,67 @@
+:root {
+  --fg: #000;
+  --bg: #fff;
+  --lift: 5vh;      /* true center looks low, so sit slightly above it */
+  --roll: .5s;      /* odometer speed; app.js reads this too */
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 700 16px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+main {
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* The big number. --x and --y correct for the font's uneven built-in spacing. */
+.value {
+  font-size: var(--size);
+  font-weight: 800;
+  white-space: nowrap;
+  transform: translate(var(--x), calc(var(--y) - var(--lift)));
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#time { --size: 14vw; --x: -.051em; --y: -.021em; font-variant-numeric: tabular-nums; }
+#ampm { margin-left: .08em; font-size: .4em; }
+
+#year  { --size: 22vw; --x: 0em; --y: -.023em; display: flex; }
+.digit { width: .68em; height: 1em; overflow: hidden; text-align: center; }
+.strip { transition: transform var(--roll) cubic-bezier(.2, .8, .2, 1); }
+
+/* One view at a time */
+body[data-view="time"] #year,
+body[data-view="year"] #time { display: none; }
+
+/* Links: normal mode only, floating so the number never moves */
+.links {
+  position: fixed;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+.top    { top: 24px; font-size: 20px; }
+.bottom { bottom: 24px; font-size: 15px; }
+.links a,
+.links button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.links [aria-current="true"] { text-decoration: none; cursor: default; }
+body[data-mode="display"] .links { display: none; }
