@@ -16,7 +16,7 @@ nav a.here { text-decoration: none; cursor: default; }
 #ap { font-size: .4em; margin-left: .08em; }
 
 /* year (odometer) */
-#year { font-weight: 900; display: flex; font-size: 22vw; line-height: 1; height: 1em; overflow: hidden; transform: translate(-.009em, -.023em); }
+#year { font-weight: 800; display: flex; font-size: 22vw; line-height: 1; height: 1em; overflow: hidden; transform: translate(-.009em, -.023em); }
 .digit { width: .68em; height: 1em; overflow: hidden; text-align: center; }
 .strip { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
 .strip div { height: 1em; }
