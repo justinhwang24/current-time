@@ -1,8 +1,6 @@
 html, body { height: 100%; margin: 0; background: #fff; color: #000; }
 body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 700; display: flex; flex-direction: column; }
-main { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; box-sizing: border-box; padding-bottom: 8vh; }
-/* the 8vh lifts the digits 4vh to offset the browser's own bars; not needed in fullscreen */
-html.full main { padding-bottom: 0; }
+main { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; box-sizing: border-box; padding-bottom: 10vh; } /* lifts the digits 5vh: true center looks too low */
 
 /* links only appear in normal mode */
 .chrome { display: none; }
@@ -12,6 +10,8 @@ nav { gap: 28px; justify-content: center; padding: 20px 16px 0; font-size: 20px;
 nav a, .foot a { color: #000; }
 nav a.here { text-decoration: none; cursor: default; }
 .foot { gap: 20px; justify-content: center; padding: 0 16px 20px; font-size: 15px; flex-wrap: wrap; }
+
+#t, #year { cursor: pointer; user-select: none; -webkit-user-select: none; }
 
 /* time */
 #t { font-weight: 800; font-size: 14vw; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; transform: translate(-.051em, -.021em); }
