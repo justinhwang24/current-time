@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s);
 
-/* ---------- view (time | year) and mode (display | normal) ---------- */
+/* ---------- view (time | date | year) and mode (display | normal) ---------- */
 
 // Remembered across refreshes of this tab; a new tab starts on time in display mode.
 const state = { view: 'time', mode: 'display', ...JSON.parse(sessionStorage.getItem('state')) };
@@ -9,7 +9,8 @@ function set(change) {
   Object.assign(state, change);
   sessionStorage.setItem('state', JSON.stringify(state));
   Object.assign(document.body.dataset, state);
-  document.title = state.view === 'year' ? 'Current Year' : 'Current Time';
+  document.title = { time: 'Current Time', date: 'Current Date', year: 'Current Year' }[state.view];
+  document.querySelectorAll('.value').forEach(v => { v.hidden = v.id !== state.view; });
   document.querySelectorAll('.tab').forEach(b =>
     b.setAttribute('aria-current', b.dataset.view === state.view));
 }
@@ -35,43 +36,52 @@ function showTime(d) {
   setText($('#ampm'), h < 12 ? 'am' : 'pm');
 }
 
-/* ---------- year: odometer ---------- */
+/* ---------- date and year: odometer ---------- */
 
-const ROLL_MS = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--roll')) * 1000 || 500;
-let shownYear = '', strips = [];
+const ROLL = { duration: 500, easing: 'cubic-bezier(.2, .8, .2, 1)' };
 
-function moveTo(strip, row, animate) {
-  strip.style.transition = animate ? '' : 'none';
-  strip.style.transform = `translateY(${-row}em)`;
+function roll(reel, value) {
+  const old = reel.dataset.value;
+  if (value === old) return;
+
+  const oldWidth = reel.getBoundingClientRect().width;
+  const strip = document.createElement('span');
+  strip.className = 'strip';
+  strip.textContent = value;
+  reel.replaceChildren(strip);
+  reel.dataset.value = value;
+  if (old === undefined || !reel.offsetParent) return;   // first draw, or not on screen
+
+  // The new value is already in place; the animation only slides in to it.
+  const ghost = document.createElement('span');
+  ghost.className = 'old';
+  ghost.textContent = old;
+  const newWidth = reel.getBoundingClientRect().width;
+  strip.append(ghost);
+  reel.animate({ width: [`${oldWidth}px`, `${newWidth}px`] }, ROLL);
+  strip.animate({ transform: ['translateY(1.2em)', 'none'] }, ROLL).onfinish = () => ghost.remove();
 }
 
-function showYear(d) {
-  const year = String(d.getFullYear());
-  if (year === shownYear) return;
-
-  if (year.length !== shownYear.length) {
-    // Each digit is a strip of 0-9 plus a second 0, so 9 can roll forward to 0.
-    const strip = '<div class="digit"><div class="strip">' +
-      [...'01234567890'].map(n => `<div>${n}</div>`).join('') + '</div></div>';
-    $('#year').innerHTML = strip.repeat(year.length);
-    strips = [...document.querySelectorAll('.strip')];
-    strips.forEach((s, i) => moveTo(s, +year[i], false));
-  } else {
-    strips.forEach((s, i) => {
-      if (year[i] === shownYear[i]) return;
-      const wraps = year[i] === '0';
-      moveTo(s, wraps ? 10 : +year[i], true);
-      if (wraps) setTimeout(() => moveTo(s, 0, false), ROLL_MS + 100);   // back to the first 0, unseen
-    });
-  }
-  shownYear = year;
+function rollAll(id, values) {
+  document.querySelectorAll(`#${id} .reel`).forEach((reel, i) => roll(reel, values[i]));
 }
+
+const name = (d, part) => d.toLocaleDateString('en-US', { [part]: 'short' });
+
+function showDate(d) {
+  const day = d.getDate();
+  const tens = day < 10 ? '' : String(Math.floor(day / 10));
+  rollAll('date', [name(d, 'weekday'), name(d, 'month'), tens, String(day % 10)]);
+}
+
+const showYear = d => rollAll('year', String(d.getFullYear()));
 
 /* ---------- start ---------- */
 
 function tick() {
   const now = new Date();
   showTime(now);
+  showDate(now);
   showYear(now);
 }
 

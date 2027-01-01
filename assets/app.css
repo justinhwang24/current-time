@@ -2,7 +2,6 @@
   --fg: #000;
   --bg: #fff;
   --lift: 5vh;      /* true center looks low, so sit slightly above it */
-  --roll: .5s;      /* odometer speed; app.js reads this too */
 }
 
 body {
@@ -34,13 +33,18 @@ main {
 #time { --size: 14vw; --x: -.051em; --y: -.021em; font-variant-numeric: tabular-nums; }
 #ampm { margin-left: .08em; font-size: .4em; }
 
-#year  { --size: 22vw; --x: 0em; --y: -.023em; display: flex; }
-.digit { width: .68em; height: 1em; overflow: hidden; text-align: center; }
-.strip { transition: transform var(--roll) cubic-bezier(.2, .8, .2, 1); }
+#date { --size: 13vw; --x: .02em; --y: -.023em; display: flex; gap: .26em; }
+.day  { display: flex; }
 
-/* One view at a time */
-body[data-view="time"] #year,
-body[data-view="year"] #time { display: none; }
+#year { --size: 22vw; --x: 0em; --y: -.023em; display: flex; }
+#year .reel { width: .68em; }
+
+/* Odometer: a reel is a window onto a strip; app.js slides the old value out above the new one */
+.reel  { --row: 1.2em; height: var(--row); line-height: var(--row); overflow: hidden; text-align: center; }
+.strip { position: relative; display: block; }
+.old   { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); }
+
+[hidden] { display: none !important; }
 
 /* Links: normal mode only, floating so the number never moves */
 .links {
